@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectGuid>{A1B2C3D4-1111-4A2B-9C3D-000000000001}</ProjectGuid>
+    <RootNamespace>cruelui</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+
+  <Import Project="$(MSBuildThisFileDirectory)CruelUI.Common.props" />
+
+  <ItemGroup>
+    <ClCompile Include="src\animation.cpp" />
+    <ClCompile Include="src\app.cpp" />
+    <ClCompile Include="src\application.cpp" />
+    <ClCompile Include="src\grid_layout.cpp" />
+    <ClCompile Include="src\layout.cpp" />
+    <ClCompile Include="src\message_dialog.cpp" />
+    <ClCompile Include="src\overlay.cpp" />
+    <ClCompile Include="src\popup.cpp" />
+    <ClCompile Include="src\widget.cpp" />
+    <ClCompile Include="src\window.cpp" />
+    <ClCompile Include="src\platform\utf8.cpp" />
+    <ClCompile Include="src\platform\win32_host.cpp" />
+    <ClCompile Include="src\platform\win32_tray.cpp" />
+    <ClCompile Include="src\render\d2d_painter.cpp" />
+    <ClCompile Include="src\widgets\button.cpp" />
+    <ClCompile Include="src\widgets\chat_composer.cpp" />
+    <ClCompile Include="src\widgets\checkbox.cpp" />
+    <ClCompile Include="src\widgets\color_picker.cpp" />
+    <ClCompile Include="src\widgets\combo_box.cpp" />
+    <ClCompile Include="src\widgets\date_picker.cpp" />
+    <ClCompile Include="src\widgets\image.cpp" />
+    <ClCompile Include="src\widgets\label.cpp" />
+    <ClCompile Include="src\widgets\menu_bar.cpp" />
+    <ClCompile Include="src\widgets\navigation.cpp" />
+    <ClCompile Include="src\widgets\panel.cpp" />
+    <ClCompile Include="src\widgets\progress_bar.cpp" />
+    <ClCompile Include="src\widgets\radio_button.cpp" />
+    <ClCompile Include="src\widgets\scroll_view.cpp" />
+    <ClCompile Include="src\widgets\separator.cpp" />
+    <ClCompile Include="src\widgets\slider.cpp" />
+    <ClCompile Include="src\widgets\spin_box.cpp" />
+    <ClCompile Include="src\widgets\text_input.cpp" />
+    <ClCompile Include="src\widgets\toggle_switch.cpp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ClInclude Include="include\crui\animation.h" />
+    <ClInclude Include="include\crui\app.h" />
+    <ClInclude Include="include\crui\application.h" />
+    <ClInclude Include="include\crui\color.h" />
+    <ClInclude Include="include\crui\crui.h" />
+    <ClInclude Include="include\crui\event.h" />
+    <ClInclude Include="include\crui\geometry.h" />
+    <ClInclude Include="include\crui\layout.h" />
+    <ClInclude Include="include\crui\message_dialog.h" />
+    <ClInclude Include="include\crui\overlay.h" />
+    <ClInclude Include="include\crui\painter.h" />
+    <ClInclude Include="include\crui\popup.h" />
+    <ClInclude Include="include\crui\signal.h" />
+    <ClInclude Include="include\crui\tray.h" />
+    <ClInclude Include="include\crui\widget.h" />
+    <ClInclude Include="include\crui\widgets.h" />
+    <ClInclude Include="include\crui\window.h" />
+    <ClInclude Include="include\crui\widgets\button.h" />
+    <ClInclude Include="include\crui\widgets\chat_composer.h" />
+    <ClInclude Include="include\crui\widgets\checkbox.h" />
+    <ClInclude Include="include\crui\widgets\color_picker.h" />
+    <ClInclude Include="include\crui\widgets\combo_box.h" />
+    <ClInclude Include="include\crui\widgets\date_picker.h" />
+    <ClInclude Include="include\crui\widgets\image.h" />
+    <ClInclude Include="include\crui\widgets\label.h" />
+    <ClInclude Include="include\crui\widgets\menu_bar.h" />
+    <ClInclude Include="include\crui\widgets\navigation.h" />
+    <ClInclude Include="include\crui\widgets\panel.h" />
+    <ClInclude Include="include\crui\widgets\progress_bar.h" />
+    <ClInclude Include="include\crui\widgets\radio_button.h" />
+    <ClInclude Include="include\crui\widgets\scroll_view.h" />
+    <ClInclude Include="include\crui\widgets\separator.h" />
+    <ClInclude Include="include\crui\widgets\slider.h" />
+    <ClInclude Include="include\crui\widgets\spin_box.h" />
+    <ClInclude Include="include\crui\widgets\text_input.h" />
+    <ClInclude Include="include\crui\widgets\toggle_switch.h" />
+    <ClInclude Include="src\platform\utf8.h" />
+    <ClInclude Include="src\platform\win32_host.h" />
+    <ClInclude Include="src\render\d2d_painter.h" />
+  </ItemGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>
