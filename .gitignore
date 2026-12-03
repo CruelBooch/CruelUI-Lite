@@ -9,3 +9,5 @@ out/
 
 *.obj
 *.aps
+
+.tools/

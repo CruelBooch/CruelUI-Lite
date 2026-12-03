@@ -1579,10 +1579,7 @@ void buildThemeDesigner(PageContext& ctx) {
     // Color and shape tabs share one editor height to keep the page compact.
     auto* tabs = editor->addChild<Navigation>(NavigationOrientation::Horizontal);
     NavigationStyle tabStyle;
-    tabStyle.background = Color::transparent();
-    tabStyle.trackBackground = Color::transparent();
-    tabStyle.trackBorder = Color::transparent();
-    tabStyle.trackBorderWidth = 0.0f;
+    tabStyle.trackBorderWidth = 1.0f;
     tabStyle.indicator = kAccent;
     tabStyle.itemHover = Color::hex(0x17233A);
     tabStyle.text = kMuted;
@@ -1596,6 +1593,7 @@ void buildThemeDesigner(PageContext& ctx) {
     tabs->setItems({"颜色", "形状"});
     tabs->setSelectedIndex(0, false);
     tabs->setPreferredSize({1.0f, 28.0f});
+    
     editorLayout->add(*tabs);
 
     auto* contentHost = editor->addChild<Panel>();
