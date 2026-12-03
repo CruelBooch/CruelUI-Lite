@@ -34,7 +34,7 @@
 - `MessageDialog`：异步确认/警告对话框；可选窗口内 Popup 或 400×190 可拖动无标题栏小窗，支持模态和整窗 Acrylic 模糊，关闭按钮只有一个。
 - Theme Designer：编辑全部 ThemeColors 与 ThemeShape，实时预览并生成可复制代码。
 - 内置控件：`Panel`、`Label`、`Button`、`CheckBox`、`RadioButton`、`ToggleSwitch`、`Slider`、`ProgressBar`、`TextBox`、`TextEdit`、`PasswordBox`、`ComboBox`、`SpinBox`、`ColorPicker`、`DatePicker`、`ScrollView`、`MenuBar`、`Separator`、`Image`。
-- 单行/多行文本输入：14 DIP 默认字号、CJK-first 字体、光标、选区、鼠标拖选、Shift+方向键、Home/End、Ctrl+A/C/X/V、剪贴板、自动横向/纵向滚动、单词换行、IME 组合预览、只读模式、可自定义右键菜单。
+- 单行/多行文本输入：14 DIP 默认字号、CJK-first 字体、光标、选区、鼠标拖选、Shift+方向键、Home/End、Ctrl+A/C/X/V/Z/Y、撤销/重做、剪贴板、自动横向/纵向滚动、单词换行、IME 组合预览、只读模式、可自定义右键菜单。
 - 系统托盘：`TrayIcon`、右键菜单、左键显示/隐藏、关闭到托盘、Explorer 重启后自动恢复图标。
 - `Signal<Args...>` 轻量信号，`connect` 返回连接 id，可 `disconnect`。
 - UTF-8 文本 API，DirectWrite 负责字体回退与排版。
@@ -45,7 +45,7 @@
 - 窗口材质：`setBackdropMaterial(BackdropMaterial::Acrylic / Mica / MicaAlt)`，客户区通过 DirectComposition 透明合成，支持 DWM 系统背景。
 - 保留原生窗口拖动、双击最大化/还原、边缘缩放、系统菜单和 Windows 11 Snap Layouts；关闭/最小化/最大化按钮由框架自绘。
 - 保留标准 DWM 窗口阴影和原生左右/下 resize frame；只把顶部 caption 扩展进客户区，不调用 `DwmExtendFrameIntoClientArea`。
-- 逐窗口整窗重绘，D2D 双缓冲，无闪烁。重绘区域优化留在后续。
+- 逐窗口 D2D 双缓冲、无闪烁；已按原生更新区域裁剪绘制，控件树遍历仍整树。
 - 轻量标量动画 `Animation` + 按需 DWM 合成帧线程；按钮 hover/press、复选框、单选框、开关、进度条、文本输入焦点、ScrollView 滚轮、Popup 展开和对话框入场默认有过渡。
 - WinUI Gallery 风格展示应用：侧栏导航、示例卡片、实时控件和代码片段。
 - 紧凑 demo：一个窗口、一个单列布局，只放必要控件，不堆叠展示面板。
@@ -728,7 +728,7 @@ drawText / measureText
 
 当前版本仍然刻意保持轻量，不包含：
 
-- 文本撤销/重做、语法高亮、富文本和双向文本。
+- 语法高亮、富文本和双向文本。
 - 完整的布局约束求解（基线、自动列宽、完整 Flexbox 语义）。
 - 局部重绘：已按原生更新区域裁剪 D2D 绘制，控件树遍历仍整树。
 - Accessibility / UI Automation。
@@ -752,7 +752,7 @@ drawText / measureText
 1. 构建可靠性与文档/测试同步。
 2. 完善主题作用域（窗口级主题）与剩余控件的 ThemeShape 消费。
 3. 完成布局 dirty queue 默认化、脏矩形合并和多区域更新。
-4. 文本撤销/重做、语法高亮、Accessibility。
+4. 文本查找/替换、语法高亮、Accessibility。
 5. 可插拔 `WindowHost` 接口与 D3D11 swapchain 实验后端。
 6. Tabs / Splitter / ListView / TableView / TreeView 等复杂控件。
 
@@ -769,6 +769,7 @@ drawText / measureText
 - 复选框鼠标/键盘切换。
 - 滑块键盘步进、鼠标拖拽。
 - `TextBox`/`TextEdit` 插入、删除、选区替换、Shift+方向键、Enter、只读和 UTF-8 文本。
+- 文本撤销/重做、连续输入合并与程序化 setText 清空历史。
 - `RadioButton` 分组互斥、`ToggleSwitch` 切换、`ProgressBar` 范围与信号。
 - `setFocusable` / `showFocusRing`、`clipToBounds`、`raise/lower`。
 - 信号的连接/断开。

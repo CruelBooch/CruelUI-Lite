@@ -154,6 +154,7 @@ void TextInput::setText(std::string text, bool notify) {
     }
     text_ = std::move(normalized);
     composition_.clear();
+    clearHistory();
     caret_ = text_.size();
     anchor_ = caret_;
     scrollX_ = 0.0f;
@@ -303,6 +304,11 @@ void TextInput::showContextMenu(Point localPosition) {
         items = contextMenuItems_;
     } else {
         const bool selection = hasSelection();
+        items.push_back({"撤销", [](TextInput& input) { input.undo(); }, false,
+                         canUndo()});
+        items.push_back({"重做", [](TextInput& input) { input.redo(); }, false,
+                         canRedo()});
+        items.push_back({"", {}, true, false});
         items.push_back({"剪切", [](TextInput& input) { input.cutSelection(); }, false,
                          selection});
         items.push_back({"复制", [](TextInput& input) { input.copySelection(); }, false,
@@ -817,12 +823,16 @@ void TextInput::insertText(std::u32string_view input) {
     }
 
     ensureLayout();
+    pushUndo(filtered.size() == 1);
     const std::size_t begin = selectionBegin();
     const std::size_t end = selectionEnd();
     text_.erase(begin, end - begin);
     text_.insert(begin, filtered);
     caret_ = begin + filtered.size();
     anchor_ = caret_;
+    if (lastEditKind_ == EditKind::Insert) {
+        lastCaret_ = caret_;
+    }
     markLayoutDirty();
     ensureCaretVisible();
     invalidate();
@@ -835,6 +845,7 @@ void TextInput::deleteSelection() {
         return;
     }
     ensureLayout();
+    pushUndo(false);
     const std::size_t begin = selectionBegin();
     const std::size_t end = selectionEnd();
     text_.erase(begin, end - begin);
@@ -860,6 +871,7 @@ bool TextInput::deleteBackward(bool word) {
     }
 
     ensureLayout();
+    pushUndo(false);
     const std::size_t begin = word ? previousWordBoundary(caret_) : caret_ - 1;
     text_.erase(begin, caret_ - begin);
     caret_ = begin;
@@ -885,6 +897,7 @@ bool TextInput::deleteForward(bool word) {
     }
 
     ensureLayout();
+    pushUndo(false);
     const std::size_t end = word ? nextWordBoundary(caret_) : caret_ + 1;
     text_.erase(caret_, end - caret_);
     markLayoutDirty();
@@ -902,6 +915,75 @@ std::string TextInput::selectedText() const {
     const std::u32string fragment =
         text_.substr(selectionBegin(), selectionEnd() - selectionBegin());
     return encodeUtf8(std::u32string_view(fragment.data(), fragment.size()));
+}
+
+void TextInput::pushUndo(bool coalesce) {
+    if (readOnly_) {
+        return;
+    }
+    const auto now = std::chrono::steady_clock::now();
+    if (coalesce && lastEditKind_ == EditKind::Insert && !hasSelection() &&
+        caret_ == lastCaret_ &&
+        now - lastEditTime_ < std::chrono::milliseconds(800)) {
+        lastEditTime_ = now;
+        return;
+    }
+
+    undoStack_.push_back(HistoryState{text_, caret_, anchor_});
+    if (undoStack_.size() > 100) {
+        undoStack_.erase(undoStack_.begin());
+    }
+    redoStack_.clear();
+    lastEditKind_ = coalesce ? EditKind::Insert : EditKind::None;
+    lastCaret_ = caret_;
+    lastEditTime_ = now;
+}
+
+void TextInput::restoreHistory(HistoryState state) {
+    text_ = std::move(state.text);
+    caret_ = std::min(state.caret, text_.size());
+    anchor_ = std::min(state.anchor, text_.size());
+    composition_.clear();
+    scrollX_ = 0.0f;
+    scrollY_ = 0.0f;
+    markLayoutDirty();
+    if (hasFocus()) {
+        ensureLayout();
+        ensureCaretVisible();
+    }
+    invalidate();
+    notifyImeIfFocused();
+    notifyTextChanged();
+}
+
+bool TextInput::undo() {
+    if (readOnly_ || undoStack_.empty()) {
+        return false;
+    }
+    redoStack_.push_back(HistoryState{text_, caret_, anchor_});
+    HistoryState state = std::move(undoStack_.back());
+    undoStack_.pop_back();
+    lastEditKind_ = EditKind::None;
+    restoreHistory(std::move(state));
+    return true;
+}
+
+bool TextInput::redo() {
+    if (readOnly_ || redoStack_.empty()) {
+        return false;
+    }
+    undoStack_.push_back(HistoryState{text_, caret_, anchor_});
+    HistoryState state = std::move(redoStack_.back());
+    redoStack_.pop_back();
+    lastEditKind_ = EditKind::None;
+    restoreHistory(std::move(state));
+    return true;
+}
+
+void TextInput::clearHistory() {
+    undoStack_.clear();
+    redoStack_.clear();
+    lastEditKind_ = EditKind::None;
 }
 
 void TextInput::notifyTextChanged() {
@@ -1271,6 +1353,16 @@ bool TextInput::onKeyDown(KeyEvent& event) {
                 }
                 return true;
             }
+            case Key::Z:
+                if (shift) {
+                    redo();
+                } else {
+                    undo();
+                }
+                return true;
+            case Key::Y:
+                redo();
+                return true;
             case Key::Left:
                 moveHorizontal(-1, true, shift);
                 return true;

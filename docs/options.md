@@ -491,7 +491,9 @@ textInput->resetContextMenuItems();
 - `setReadOnly(bool)`，默认 `false`
 - `setStyle(TextInputStyle)`
 - `selectAll()` / `select(begin, end)` / `setCaretIndex()`
-- `text()` / `setText()`
+- `text()` / `setText()`；程序化 `setText()` 会清空撤销/重做历史
+- `Ctrl+Z` / `Ctrl+Y` / `Ctrl+Shift+Z` 撤销/重做，连续输入 800ms 内合并为一步
+- `canUndo()` / `canRedo()` / `undo()` / `redo()`
 - `textChanged` 信号
 
 默认字体 14 DIP，字体族为 `Microsoft YaHei UI`，避免汉字后接空格时 DirectWrite 在 CJK/拉丁 fallback 之间切换度量。选中高亮默认比行高多 2 DIP。
@@ -558,7 +560,7 @@ bool enabled = crui::animationsEnabled();
 
 ## 11. 当前没有做成可选项的能力
 
-- 脏矩形/局部重绘（当前整窗重绘）
+- 多脏矩形合并与子树跳过（已有单区域裁剪）
 - 时间轴、关键帧、弹簧动画
 - 不确定进度条
 - 多页面路由/导航组件

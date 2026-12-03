@@ -435,6 +435,35 @@ public:
 };
 }  // namespace
 
+void testTextUndoRedo() {
+    crui::TextBox box;
+    box.setText("abc", false);
+    box.setCaretIndex(3);
+    CHECK(!box.canUndo());
+
+    box.onTextInput(U'd');
+    CHECK(box.text() == "abcd");
+    CHECK(box.canUndo());
+    CHECK(box.undo());
+    CHECK(box.text() == "abc");
+    CHECK(box.canRedo());
+    CHECK(box.redo());
+    CHECK(box.text() == "abcd");
+
+    box.setText("x", false);
+    box.setCaretIndex(1);
+    box.onTextInput(U'y');
+    box.onTextInput(U'z');
+    CHECK(box.text() == "xyz");
+    CHECK(box.undo());
+    CHECK(box.text() == "x");
+    CHECK(!box.canUndo());
+
+    box.setText("programmatic", false);
+    CHECK(!box.canUndo());
+    CHECK(!box.canRedo());
+}
+
 void testSizeHintCache() {
     crui::Panel panel;
     auto layout = std::make_unique<CountingLayout>();
@@ -851,6 +880,7 @@ int main() {
     testAnimation();
     testExtraControls();
     testTextEditHorizontalScrollbarInput();
+    testTextUndoRedo();
     testSizeHintCache();
     testThemeCustomState();
     testFlowAndAlignment();

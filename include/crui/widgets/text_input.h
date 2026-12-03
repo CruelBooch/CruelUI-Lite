@@ -1,5 +1,6 @@
 #pragma once
 
+#include <chrono>
 #include <cstddef>
 #include <functional>
 #include <string>
@@ -85,6 +86,12 @@ public:
     bool cutSelection();
     bool pasteClipboard();
 
+    // Edit history. Programmatic setText() clears both stacks.
+    bool canUndo() const { return !readOnly_ && !undoStack_.empty(); }
+    bool canRedo() const { return !readOnly_ && !redoStack_.empty(); }
+    bool undo();
+    bool redo();
+
     // Replaces the built-in Cut/Copy/Paste/Select All menu.
     void setContextMenuItems(std::vector<TextContextMenuItem> items);
     void resetContextMenuItems();
@@ -168,6 +175,22 @@ private:
     void notifyTextChanged();
     void notifyImeIfFocused();
     void showContextMenu(Point localPosition);
+
+    struct HistoryState {
+        std::u32string text;
+        std::size_t caret = 0;
+        std::size_t anchor = 0;
+    };
+    enum class EditKind { None, Insert };
+    void pushUndo(bool coalesce);
+    void restoreHistory(HistoryState state);
+    void clearHistory();
+
+    std::vector<HistoryState> undoStack_;
+    std::vector<HistoryState> redoStack_;
+    EditKind lastEditKind_ = EditKind::None;
+    std::size_t lastCaret_ = 0;
+    std::chrono::steady_clock::time_point lastEditTime_{};
 
     std::u32string text_;
     std::u32string composition_;
